@@ -144,19 +144,30 @@ export default function HackathonsPage() {
                     </div>
                     
                     <div className="flex flex-wrap gap-1">
-                      {hackathon.tags.slice(0, 3).map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                      {hackathon.tags.length > 3 && (
-                        <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
-                          +{hackathon.tags.length - 3} more
-                        </span>
-                      )}
+                      {(() => {
+                        try {
+                          const tags = JSON.parse(hackathon.tags || '[]')
+                          return (
+                            <>
+                              {tags.slice(0, 3).map((tag: string) => (
+                                <span
+                                  key={tag}
+                                  className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full"
+                                >
+                                  {tag}
+                                </span>
+                              ))}
+                              {tags.length > 3 && (
+                                <span className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded-full">
+                                  +{tags.length - 3} more
+                                </span>
+                              )}
+                            </>
+                          )
+                        } catch {
+                          return null
+                        }
+                      })()}
                     </div>
 
                     <Link href={`/hackathons/${hackathon.slug}`}>

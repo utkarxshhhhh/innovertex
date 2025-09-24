@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { TRPCError } from '@trpc/server'
 import { router, publicProcedure, protectedProcedure, organizerProcedure } from '../trpc'
-import { HackathonStatus } from '@prisma/client'
+
 
 export const hackathonsRouter = router({
   list: publicProcedure
@@ -9,7 +9,7 @@ export const hackathonsRouter = router({
       z.object({
         search: z.string().optional(),
         tags: z.array(z.string()).optional(),
-        status: z.nativeEnum(HackathonStatus).optional(),
+        status: z.enum(['DRAFT', 'PUBLISHED', 'ONGOING', 'CLOSED']).optional(),
         page: z.number().min(1).default(1),
         perPage: z.number().min(1).max(100).default(10),
       })
@@ -26,7 +26,7 @@ export const hackathonsRouter = router({
           ],
         }),
         ...(tags && tags.length > 0 && {
-          tags: { hasSome: tags },
+          tags: { contains: tags[0] }, // Simple contains search for SQLite
         }),
         ...(status && { status }),
       }
@@ -99,7 +99,7 @@ export const hackathonsRouter = router({
         startDate: z.date(),
         endDate: z.date(),
         timezone: z.string().default('UTC'),
-        tags: z.array(z.string()),
+        tags: z.array(z.string()).transform(tags => JSON.stringify(tags)),
         capacity: z.number().positive().optional(),
       })
     )
@@ -147,9 +147,9 @@ export const hackathonsRouter = router({
         startDate: z.date().optional(),
         endDate: z.date().optional(),
         timezone: z.string().optional(),
-        tags: z.array(z.string()).optional(),
+        tags: z.array(z.string()).optional().transform(tags => tags ? JSON.stringify(tags) : undefined),
         capacity: z.number().positive().optional(),
-        status: z.nativeEnum(HackathonStatus).optional(),
+        status: z.enum(['DRAFT', 'PUBLISHED', 'ONGOING', 'CLOSED']).optional(),
       })
     )
     .mutation(async ({ ctx, input }) => {

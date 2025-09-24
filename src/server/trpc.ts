@@ -1,20 +1,16 @@
 import { initTRPC, TRPCError } from '@trpc/server'
-import { type CreateNextContextOptions } from '@trpc/server/adapters/next'
 import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { db } from '@/lib/db'
 import { UserRole } from '@prisma/client'
 import superjson from 'superjson'
 
-export const createTRPCContext = async (opts: CreateNextContextOptions) => {
-  const { req, res } = opts
-  const session = await getServerSession(req, res, authOptions)
+export const createTRPCContext = async (opts: { req?: Request }) => {
+  const session = await getServerSession(authOptions)
 
   return {
     db,
     session,
-    req,
-    res,
   }
 }
 
